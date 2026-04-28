@@ -16,14 +16,33 @@
         
         <div class="flex flex-col gap-2">
             <label for="title" class="font-semibold text-gray-700">Title</label>
-            <input type="text" name="title" id="title" value="{{ $post->title }}" required 
+            <input type="text" name="title" id="title" value="{{ old('title', $post->title) }}" required 
                    class="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+            @error('title')
+                <p class="text-sm text-red-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div class="flex flex-col gap-2">
-            <label for="body" class="font-semibold text-gray-700">Body Content</label>
-            <textarea name="body" id="body" rows="6" required 
-                      class="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">{{ $post->body }}</textarea>
+            <label for="description" class="font-semibold text-gray-700">Description</label>
+            <textarea name="description" id="description" rows="6" required 
+                      class="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">{{ old('description', $post->description) }}</textarea>
+            @error('description')
+                <p class="text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label for="user_id" class="font-semibold text-gray-700">Creator</label>
+            <select name="user_id" id="user_id" required class="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                <option value="">Select creator</option>
+                @foreach($users as $user)
+                    <option value="{{ $user->id }}" @selected((int) old('user_id', $post->user_id) === $user->id)>{{ $user->name }}</option>
+                @endforeach
+            </select>
+            @error('user_id')
+                <p class="text-sm text-red-600">{{ $message }}</p>
+            @enderror
         </div>
 
         <div class="pt-2">

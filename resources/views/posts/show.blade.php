@@ -11,6 +11,14 @@
     {{ $post->title }}
   </h3>
 
-  <p class="mt-2 line-clamp-3 text-sm/relaxed text-gray-500 whitespace-pre-wrap">{{ $post->body }}</p>
+  <p class="mt-3 text-sm text-gray-500">
+    Creator: <span class="font-medium text-gray-700">{{ $post->user?->name ?? 'N/A' }}</span>
+  </p>
+
+  <p class="mt-1 text-sm text-gray-500">
+    Created At: <span class="font-medium text-gray-700">{{ $post->created_at?->format('M d, Y h:i A') }}</span>
+  </p>
+
+  <p class="mt-2 text-sm/relaxed text-gray-500 whitespace-pre-wrap">{{ $post->description }}</p>
 </article>
 @endsection

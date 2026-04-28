@@ -1,6 +1,6 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 use App\Http\Controllers\PostController;
 
 
@@ -92,3 +92,4 @@ use App\Http\Controllers\PostController;
 
 
 Route::resource('posts', PostController::class);
+Route::patch('posts/{post}/restore', [PostController::class, 'restore'])->name('posts.restore');

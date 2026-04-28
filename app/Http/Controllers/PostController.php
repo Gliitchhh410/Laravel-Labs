@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
 use App\Models\Post;
-use Illuminate\Http\Request;
+use App\Models\User;
 
 class PostController extends Controller
 {
@@ -12,7 +14,8 @@ class PostController extends Controller
      */
     public function index()
     {
-        $posts = Post::latest()->get();
+        $posts = Post::with('user')->withTrashed()->latest()->paginate(10);
+
         return view('posts.index', ['posts' => $posts]);
     }
 
@@ -21,16 +24,18 @@ class PostController extends Controller
      */
     public function create()
     {
-        return view('posts.create');
+        $users = User::query()->orderBy('name')->get(['id', 'name']);
+
+        return view('posts.create', ['users' => $users]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
-        $validated = $request->validate(['title' => ['required'], 'body' => ['required']]);
-        Post::create($validated);
+        Post::create($request->validated());
+
         return redirect()->route('posts.index');
     }
 
@@ -39,6 +44,8 @@ class PostController extends Controller
      */
     public function show(Post $post)
     {
+        $post->load('user');
+
         return view('posts.show', ['post' => $post]);
     }
 
@@ -47,19 +54,18 @@ class PostController extends Controller
      */
     public function edit(Post $post)
     {
-        return view('posts.edit', ['post' => $post]);
+        $users = User::query()->orderBy('name')->get(['id', 'name']);
+
+        return view('posts.edit', ['post' => $post, 'users' => $users]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Post $post)
+    public function update(UpdatePostRequest $request, Post $post)
     {
-        $validated = $request->validate([
-            'title' => ['required'],
-            'body' => ['required'],
-        ]);
-        $post->update($validated);
+        $post->update($request->validated());
+
         return redirect()->route('posts.show', $post->id);
     }
 
@@ -69,6 +75,14 @@ class PostController extends Controller
     public function destroy(Post $post)
     {
         $post->delete();
+
+        return redirect()->route('posts.index');
+    }
+
+    public function restore(int $post)
+    {
+        Post::withTrashed()->findOrFail($post)->restore();
+
         return redirect()->route('posts.index');
     }
 }
