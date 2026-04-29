@@ -26,6 +26,7 @@ class StorePostRequest extends FormRequest
             'title' => ['required', 'min:3', Rule::unique('posts', 'title')],
             'description' => ['required', 'min:10'],
             'user_id' => ['required', 'exists:users,id'],
+            'image' => ['nullable', 'image', 'max:2048'],
         ];
     }
 }
