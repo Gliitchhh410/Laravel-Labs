@@ -23,10 +23,14 @@ class StorePostRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'min:3', Rule::unique('posts', 'title')],
-            'description' => ['required', 'min:10'],
-            'user_id' => ['required', 'exists:users,id'],
+            'title' => ['required', 'string', 'min:3', Rule::unique('posts', 'title')],
+            'description' => ['required', 'string', 'min:10'],
             'image' => ['nullable', 'image', 'max:2048'],
         ];
+    }
+
+    protected function prepareForValidation()
+    {
+        $this->request->remove('slug');
     }
 }
